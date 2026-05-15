@@ -1,0 +1,222 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Premium | Launcher</title>
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --bg: #050505;
+            --card: #111;
+            --text: #ffffff;
+            --accent-glow: rgba(0, 242, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* --- PANTALLA DE LOGIN --- */
+        #login-screen {
+            text-align: center;
+            padding: 40px;
+            background: var(--card);
+            border: 1px solid #222;
+            border-radius: 20px;
+            width: 350px;
+            z-index: 10;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #333;
+            color: var(--primary);
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-unlock {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- PANTALLA PRINCIPAL --- */
+        #app-screen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            background: var(--card);
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 1px solid #222;
+        }
+
+        .timer-box { color: var(--primary); font-family: monospace; font-weight: bold; }
+
+        /* --- BOTÓN PARA ACTIVAR PANEL --- */
+        .btn-panel {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-panel:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* --- PANEL FLOTANTE (EL LANER) --- */
+        #floating-panel {
+            display: none; /* Oculto por defecto */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 100;
+            cursor: move; /* Indica que se puede mover (opcional) */
+        }
+
+        .panel-header {
+            font-size: 0.8rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .close-panel {
+            cursor: pointer;
+            color: #ff4444;
+        }
+
+        .panel-content p {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h2 style="margin-bottom: 20px;">KEY<span>VAULT</span></h2>
+        <input type="text" id="client-key" placeholder="INGRESE SU KEY">
+        <button class="btn-unlock" onclick="validateAccess()">ACCEDER</button>
+    </div>
+
+    <div id="app-screen">
+        <div class="top-bar">
+            <div>USUARIO: <span id="user-display" style="color:var(--primary)">---</span></div>
+            <div class="timer-box">EXPIRA EN: <span id="countdown">--:--:--</span></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 100px;">
+            <h1>SISTEMA ACTIVO</h1>
+            <p style="color: #666; margin-top: 10px;">El software está listo para usarse.</p>
+            
+            <button class="btn-panel" onclick="togglePanel()">[ + ] ACTIVAR LANER FLOTANTE</button>
+        </div>
+
+        <div id="floating-panel">
+            <div class="panel-header">
+                <span>LANER CONTROL V1.0</span>
+                <span class="close-panel" onclick="togglePanel()">✕</span>
+            </div>
+            <div class="panel-content">
+                <p>● Inyectando Scripts...</p>
+                <p>● Bypass de Seguridad: OK</p>
+                <p>● Latencia: 24ms</p>
+                <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+                <button style="width: 100%; padding: 8px; background: #222; color: #00ff88; border: 1px solid #00ff88; border-radius: 5px; cursor: pointer;">EJECUTAR FUNCIÓN</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Base de datos de prueba
+    const keysDB = [
+        { key: "PRO-2026", user: "Cliente Premium", expiry: "2026-05-20T20:00:00" }
+    ];
+
+    function validateAccess() {
+        const key = document.getElementById('client-key').value;
+        const found = keysDB.find(k => k.key === key);
+
+        if (found) {
+            startApp(found);
+        } else {
+            alert("Key Inválida");
+        }
+    }
+
+    function startApp(data) {
+        document.getElementById('login-screen').style.display = "none";
+        document.getElementById('app-screen').style.display = "block";
+        document.getElementById('user-display').innerText = data.user;
+
+        setInterval(() => {
+            const diff = new Date(data.expiry).getTime() - new Date().getTime();
+            if (diff <= 0) location.reload();
+            
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('countdown').innerText = `${d}d ${h}h ${m}m ${s}s`;
+        }, 1000);
+    }
+
+    // FUNCIÓN PARA MOSTRAR/OCULTAR EL PANEL FLOTANTE
+    function togglePanel() {
+        const panel = document.getElementById('floating-panel');
+        if (panel.style.display === "block") {
+            panel.style.display = "none";
+        } else {
+            panel.style.display = "block";
+        }
+    }
+</script>
+
+</body>
+</html>
